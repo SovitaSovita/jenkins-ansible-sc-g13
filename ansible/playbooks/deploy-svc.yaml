@@ -2,7 +2,7 @@
 - name: Deploy SVC Playbook 
   hosts: worker02
   vars: 
-    workspace: /home/ksg-user/react-app
+    workspace: /home/ksg-usr/react-app
   tasks: 
     - name: Create Workspace directory 
       file: 

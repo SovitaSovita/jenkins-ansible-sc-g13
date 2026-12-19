@@ -1,0 +1,35 @@
+# Filename: deploy-svc.yaml
+- name: Deploy SVC Playbook 
+  hosts: worker02
+  vars: 
+    workspace: /home/ksg-user/react-app
+  tasks: 
+    - name: Create Workspace directory 
+      file: 
+        path: "{{ workspace }}"
+        state: directory 
+    - name: Copy React Compose to WS 
+      copy: 
+        src: ../configs/react-compose.yaml 
+        dest: "{{workspace}}/docker-compose.yaml"
+    # sudo snap install yq --classic 
+    - name: Install Yq 
+      become: true 
+      community.general.snap: 
+        name: yq 
+        classic: true 
+        state: present 
+    - name: Debug New Image Name
+      debug: 
+        msg: "New Image is : {{ new_img }}"
+    - name: Update Image Name 
+      command: > 
+        yq -i '.services.react-svc.image="{{ new_img}}"' docker-compose.yaml
+      args: 
+        chdir: "{{workspace}}"
+    - name: Start Service 
+      command: docker compose up -d 
+      args: 
+        chdir: "{{workspace }}"
+
+    #- name: Config Domain name and HTTPS 
